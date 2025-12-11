@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voucher Countdown</title>
+<style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+    #timer { font-size: 2em; color: #333; }
+</style>
+</head>
+<body>
+
+<h1>Voucher Time Remaining</h1>
+<div id="timer">Loading...</div>
+
+<script>
+function startCountdown(expiryTimestamp) {
+    const timerEl = document.getElementById('timer');
+    const interval = setInterval(() => {
+        const now = Math.floor(Date.now() / 1000);
+        const remaining = expiryTimestamp - now;
+        if (remaining <= 0) {
+            clearInterval(interval);
+            timerEl.textContent = "Expired";
+        } else {
+            const minutes = Math.floor(remaining / 60);
+            const seconds = remaining % 60;
+            timerEl.textContent = `${minutes}m ${seconds}s remaining`;
+        }
+    }, 1000);
+}
+
+// Check URL for ?expiry=
+const urlParams = new URLSearchParams(window.location.search);
+let expiry = urlParams.get('expiry');
+
+// If found, save to localStorage
+if (expiry) {
+    localStorage.setItem('voucherExpiry', expiry);
+} else {
+    // Otherwise, load from localStorage
+    expiry = localStorage.getItem('voucherExpiry');
+}
+
+if (expiry) {
+    startCountdown(parseInt(expiry));
+} else {
+    document.getElementById('timer').textContent = "No voucher info found.";
+}
+</script>
+
+</body>
+</html>
