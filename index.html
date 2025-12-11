@@ -31,22 +31,29 @@ function startCountdown(expiryTimestamp) {
     }, 1000);
 }
 
-// Check URL for ?expiry=
+// --- Get expiry from URL or localStorage ---
 const urlParams = new URLSearchParams(window.location.search);
 let expiry = urlParams.get('expiry');
 
-// If found, save to localStorage
+// Convert to integer if found
 if (expiry) {
-    localStorage.setItem('voucherExpiry', expiry);
+    expiry = parseInt(expiry);
+    if (!isNaN(expiry)) {
+        localStorage.setItem('voucherExpiry', expiry); // save as number
+    } else {
+        expiry = null;
+    }
 } else {
-    // Otherwise, load from localStorage
-    expiry = localStorage.getItem('voucherExpiry');
+    // Fallback to localStorage
+    expiry = parseInt(localStorage.getItem('voucherExpiry'));
+    if (isNaN(expiry)) expiry = null;
 }
 
+// Start countdown if expiry is valid
 if (expiry) {
-    startCountdown(parseInt(expiry));
+    startCountdown(expiry);
 } else {
-    document.getElementById('timer').textContent = "No voucher info found.";
+    document.getElementById('timer').textContent = "No valid voucher info found.";
 }
 </script>
 
